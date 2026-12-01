@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Social Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --ink:#111111; --muted:#9A9490; --line:#EDE7E3; --card:#FFFFFF;
+  --yellow:#F7CF63; --mon:#3DBB86; --thu:#6C63E0;
+  --ok:#2E9E5B; --no:#E5483B; --wait:#F2C94C;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 15px/1.45 "Instrument Sans",system-ui,sans-serif;
+  background:radial-gradient(900px 500px at 85% 0%,#FBF3EF 0%,transparent 60%),
+             radial-gradient(800px 600px at 0% 100%,#E4CFC6 0%,transparent 60%),
+             linear-gradient(180deg,#F3E7E1,#EBDBD3);background-attachment:fixed}
+h1,h2{margin:0;font-weight:500;letter-spacing:-.03em}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.hidden{display:none!important}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 16px 80px}
+
+/* buttons */
+.btn{border:0;background:#fff;border-radius:99px;padding:9px 18px;font-weight:500}
+.btn:hover{background:#F6F1EE}
+.btn.primary,.btn.ok{background:var(--ink);color:#fff}
+.btn.primary:hover,.btn.ok:hover{background:#333}
+.btn.soft{background:#F3EEEB}
+.btn.no{background:#F3EEEB;color:var(--no)}
+.btn.small{padding:6px 14px;font-size:13px}
+.btn.ghost{background:transparent;color:var(--muted)}
+
+/* login */
+.login{max-width:380px;margin:12vh auto 0;background:var(--card);border-radius:28px;padding:32px;box-shadow:0 20px 60px rgba(120,80,60,.12)}
+.login h1{font-size:30px;margin-bottom:4px}
+.login p{color:var(--muted);margin:0 0 22px}
+.field{display:block;margin-bottom:14px;font-size:13px;color:var(--muted)}
+.field input,.field textarea,.field select{display:block;width:100%;margin-top:4px;padding:11px 14px;border:1px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+.err{color:var(--no);font-size:13px;min-height:20px;margin-bottom:8px}
+
+/* top nav pill */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#fff;border-radius:99px;padding:10px 12px 10px 24px;box-shadow:0 6px 24px rgba(120,80,60,.06)}
+.brand{font-weight:700;font-size:21px;letter-spacing:-.03em}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:0;background:transparent;border-radius:99px;padding:8px 16px;font-size:14px;font-weight:500}
+.chip:hover{background:#F6F1EE}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+.chip small{opacity:.55;margin-left:4px}
+.navr{display:flex;align-items:center;gap:8px}
+.mnav{display:flex;background:#F3EEEB;border-radius:99px;padding:3px}
+.mnav button{border:0;background:transparent;width:34px;height:34px;border-radius:50%;font-size:16px}
+.mnav button:hover{background:#fff}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600}
+
+/* greeting row */
+.greet{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:26px 8px 18px;border-bottom:1px solid rgba(17,17,17,.1)}
+.greet h1{font-size:40px;line-height:1.1}
+.greet .mid{font-size:20px;font-weight:500}
+.greet .who{justify-self:end;color:var(--muted);font-size:13px;text-align:right}
+
+/* 3 columns */
+.cols{display:grid;grid-template-columns:300px minmax(0,1fr) 300px;gap:28px;margin-top:26px;align-items:start}
+.left{position:sticky;top:16px}
+.bigpct{font-size:128px;line-height:.95;font-weight:500;letter-spacing:-.06em;margin-top:16px}
+.bigpct span{font-size:.62em}
+.sub{color:var(--ink);margin:6px 0 18px}
+.strip{display:flex;gap:4px;margin:0 0 22px}
+.strip i{flex:1;height:10px;border-radius:99px;background:rgba(17,17,17,.12);transition:background .25s}
+.strip i.approved{background:var(--ok)} .strip i.rejected{background:var(--no)}
+.yellow{background:var(--yellow);border-radius:24px;padding:18px 20px 22px}
+.yellow .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+.tag{font-size:12px;font-weight:500;padding:3px 11px;border-radius:99px;white-space:nowrap;background:#E7E4FA;color:#4E46C2}
+.tag.mon{background:#DDF3E7;color:#1F8A5B}
+.tag.thu{background:#E7E4FA;color:#4E46C2}
+.tag.approved{background:#DDF3E7;color:#1F8A5B}
+.tag.rejected{background:var(--no);color:#fff}
+.tag.pending{background:#FFF1BF;color:#8A6A00}
+.stats{display:flex;justify-content:space-between}
+.stat b{display:block;font-size:34px;font-weight:500;letter-spacing:-.04em;line-height:1}
+.stat span{font-size:13px;opacity:.65}
+
+/* cards */
+.grid{display:flex;flex-direction:column;gap:18px}
+.post{background:var(--card);border-radius:28px;padding:22px 24px;box-shadow:0 8px 30px rgba(120,80,60,.07);scroll-margin-top:20px}
+.post.rejected .opts{opacity:.4}
+.post header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.title{font-size:23px;font-weight:500;letter-spacing:-.03em}
+.tags{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:14px 0 6px}
+.meta small{display:block;color:var(--muted);font-size:13px}
+.meta div{font-size:15px}
+.lbl{font-size:13px;color:var(--muted);margin:14px 0 8px}
+.opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:#FAF7F5;border:1.5px solid transparent;border-radius:16px;padding:11px 14px;margin-bottom:8px;font-size:15px}
+.opt:hover{background:#F5F0EC}
+.opt .r{flex:none;width:18px;height:18px;border:2px solid #D8D0CB;border-radius:50%;margin-top:2px}
+.opt.sel{border-color:var(--ink);background:#fff}
+.opt.sel .r{border-color:var(--ink);background:radial-gradient(var(--ink) 42%,transparent 47%)}
+.note{width:100%;margin-top:8px;padding:11px 14px;border:1px dashed #DDD3CD;border-radius:14px;font-size:14px;background:transparent}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.sp{margin-left:auto;display:flex;gap:6px}
+
+/* right column */
+.panel .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.panel h2{font-size:22px}
+.q{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;text-align:left;background:transparent;border:0;border-top:1px solid rgba(17,17,17,.1);padding:15px 2px;font-size:15px}
+.q:hover{opacity:.7}
+.q small{display:block;color:var(--muted);font-size:13px}
+.q::after{content:"";flex:none;border-left:9px solid var(--ink);border-top:6px solid transparent;border-bottom:6px solid transparent}
+.qempty{border-top:1px solid rgba(17,17,17,.1);padding:15px 2px;color:var(--muted)}
+.glass{margin-top:22px;background:rgba(255,255,255,.55);border-radius:24px;padding:18px 20px}
+.glass .tag{display:inline-block;margin-bottom:12px}
+.glass p{margin:0 0 14px;font-size:20px;letter-spacing:-.02em;line-height:1.25}
+.glass .actions{margin:0}
+.empty{text-align:center;padding:60px 20px;color:var(--muted);background:rgba(255,255,255,.55);border-radius:28px}
+.empty h2{color:var(--ink);font-size:24px;margin-bottom:6px}
+
+dialog{border:none;border-radius:28px;padding:26px;width:min(560px,92vw);box-shadow:0 30px 80px rgba(60,30,20,.25)}
+dialog::backdrop{background:rgba(40,25,20,.35)}
+dialog h2{font-size:24px;margin-bottom:14px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:1020px){
+  .cols{grid-template-columns:1fr}.left{position:static}
+  .bigpct{font-size:96px}.greet{grid-template-columns:1fr}.greet .who{justify-self:start;text-align:left}
+  .nav{border-radius:28px;padding:12px 14px}
+}
+@media (max-width:520px){.meta{grid-template-columns:1fr 1fr}.greet h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <section id="loginView" class="hidden">
+    <form class="login" id="loginForm">
+      <h1>Social plan</h1>
+      <p>Sign in to see this month's posts.</p>
+      <label class="field">Email<input type="email" id="email" autocomplete="username" required></label>
+      <label class="field">Password<input type="password" id="password" autocomplete="current-password" required></label>
+      <div class="err" id="loginErr" role="alert"></div>
+      <button class="btn primary" style="width:100%">Sign in</button>
+    </form>
+  </section>
+
+  <!-- NO ACCESS -->
+  <section id="noAccess" class="hidden">
+    <div class="login">
+      <h1>No access yet</h1>
+      <p>This account isn't set up for the plan. Ask your admin to add it.</p>
+      <p id="noAccessWhy" style="font-size:12px;word-break:break-word"></p>
+      <button class="btn" id="noAccessOut" style="width:100%">Sign out</button>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="appView" class="hidden">
+    <nav class="nav">
+      <div class="brand">Social plan</div>
+      <div class="tabs" id="chips"></div>
+      <div class="navr">
+        <div class="mnav"><button id="prev" aria-label="Previous month">&larr;</button><button id="next" aria-label="Next month">&rarr;</button></div>
+        <button class="btn soft small" id="signOut">Sign out</button>
+        <div class="avatar" id="avatar" aria-hidden="true"></div>
+      </div>
+    </nav>
+
+    <div class="greet">
+      <h1>Hi there!</h1>
+      <div class="mid" id="monthTitle"></div>
+      <div class="who" id="whoLabel"></div>
+    </div>
+
+    <div class="cols">
+      <aside class="left">
+        <div class="bigpct" id="bigpct"></div>
+        <div class="sub">of this month's posts approved</div>
+        <div class="strip" id="strip" aria-hidden="true"></div>
+        <div class="yellow">
+          <div class="head"><span>This month</span><span class="tag">Status</span></div>
+          <div class="stats" id="legend"></div>
+        </div>
+      </aside>
+
+      <main class="grid" id="grid"></main>
+
+      <aside class="panel">
+        <div class="head"><h2>Needs a decision</h2></div>
+        <div id="queue"></div>
+        <div class="glass hidden" id="adminTools">
+          <span class="tag">Admin</span>
+          <p>Build next month's plan</p>
+          <div class="actions">
+            <button class="btn primary small" id="addBtn">Add post</button>
+            <button class="btn small" id="bulkBtn">Bulk add</button>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<!-- Edit dialog -->
+<dialog id="editDlg">
+  <form method="dialog" id="editForm">
+    <h2 id="editTitle">Add post</h2>
+    <div class="row">
+      <label class="field">Date<input type="date" id="fDate" required></label>
+      <label class="field">Series<select id="fSeries"><option>Molar Mondays</option><option>Tech Thursdays</option></select></label>
+    </div>
+    <label class="field">Tool or photo<input id="fTool" maxlength="80" required></label>
+    <label class="field">Text on image options (one per line)<textarea id="fTexts" rows="4" required></textarea></label>
+    <label class="field">Caption options (one per line)<textarea id="fCaps" rows="3" required></textarea></label>
+    <div class="err" id="editErr"></div>
+    <div class="actions" style="justify-content:flex-end">
+      <button type="button" class="btn" id="editCancel">Cancel</button>
+      <button class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Bulk dialog -->
+<dialog id="bulkDlg">
+  <form method="dialog" id="bulkForm">
+    <h2>Bulk add posts</h2>
+    <p style="color:var(--muted);margin-top:0">Paste a JSON list. Use the same format as <code>sample-data.json</code>.</p>
+    <label class="field"><textarea id="bulkText" rows="10" placeholder='[{"post_date":"2027-03-01","series":"Molar Mondays","tool":"Mirror","text_options":["..."],"caption_options":["..."]}]'></textarea></label>
+    <div class="err" id="bulkErr"></div>
+    <div class="actions" style="justify-content:flex-end">
+      <button type="button" class="btn" id="bulkCancel">Cancel</button>
+      <button class="btn primary">Add all</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ====== 1. PASTE YOUR TWO SUPABASE VALUES HERE (both are safe to be public) ====== */
+const SUPABASE_URL = "https://wyokobrssmcdjbjnwrrh.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_5FbPDTzIdNj6A7zbyzknRQ_AAJXydEq";
+/* ================================================================================== */
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+let role = null, email = "", posts = [], filter = "all", editingId = null;
+const now = new Date();
+let cur = new Date(now.getFullYear(), now.getMonth() + 1, 1); // default: next month
+
+const pad = n => String(n).padStart(2, "0");
+const ymd = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
+const parseDate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+
+function show(id) {
+  ["loginView", "noAccess", "appView"].forEach(v => $("#" + v).classList.toggle("hidden", v !== id));
+}
+function toast(msg) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ---------- auth ---------- */
+async function boot() {
+  if (SUPABASE_URL.startsWith("PASTE")) { show("loginView"); $("#loginErr").textContent = "Setup needed: add your Supabase URL and key in index.html."; return; }
+  const { data } = await sb.auth.getSession();
+  data.session ? afterLogin(data.session.user) : show("loginView");
+}
+async function afterLogin(user) {
+  email = user.email;
+  const { data, error } = await sb.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  role = data?.role || null;
+  if (!role) {
+    $("#noAccessWhy").textContent = `Signed in as ${user.email}. ` + (error ? `Error: ${error.message}` : "No role found for this account.");
+    return show("noAccess");
+  }
+  $("#whoLabel").textContent = `${email} (${role === "admin" ? "admin" : "clinic owner"})`;
+  $("#avatar").textContent = (email[0] || "?").toUpperCase();
+  $("#adminTools").classList.toggle("hidden", role !== "admin");
+  show("appView");
+  load();
+}
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("#loginErr").textContent = "";
+  const { data, error } = await sb.auth.signInWithPassword({ email: $("#email").value.trim(), password: $("#password").value });
+  if (error) return $("#loginErr").textContent = "Wrong email or password.";
+  afterLogin(data.user);
+});
+async function out() { await sb.auth.signOut(); role = null; posts = []; $("#password").value = ""; show("loginView"); }
+$("#signOut").onclick = out; $("#noAccessOut").onclick = out;
+
+/* ---------- data ---------- */
+async function load() {
+  const y = cur.getFullYear(), m = cur.getMonth();
+  const next = new Date(y, m + 1, 1);
+  const { data, error } = await sb.from("posts").select("*")
+    .gte("post_date", ymd(y, m, 1)).lt("post_date", ymd(next.getFullYear(), next.getMonth(), 1))
+    .order("post_date");
+  if (error) { toast("Couldn't load posts. Try refreshing."); return; }
+  posts = data; render();
+}
+async function patch(id, fields) {
+  const { error } = await sb.from("posts").update(fields).eq("id", id);
+  if (error) return toast("Couldn't save. Try again.");
+  const p = posts.find(x => x.id === id); Object.assign(p, fields); render();
+}
+
+/* ---------- render ---------- */
+function render() {
+  $("#monthTitle").textContent = `${MONTHS[cur.getMonth()]} ${cur.getFullYear()}`;
+  const c = { approved: 0, rejected: 0, pending: 0 };
+  posts.forEach(p => c[p.status]++);
+  const pct = posts.length ? Math.round(c.approved / posts.length * 100) : 0;
+  $("#bigpct").innerHTML = `${pct}<span>%</span>`;
+  $("#strip").innerHTML = posts.map(p => `<i class="${esc(p.status)}"></i>`).join("");
+  $("#legend").innerHTML =
+    `<div class="stat"><b>${c.approved}</b><span>Approved</span></div>` +
+    `<div class="stat"><b>${c.pending}</b><span>Waiting</span></div>` +
+    `<div class="stat"><b>${c.rejected}</b><span>Rejected</span></div>`;
+  const f = [["all", "All", posts.length], ["pending", "Waiting", c.pending], ["approved", "Approved", c.approved], ["rejected", "Rejected", c.rejected]];
+  $("#chips").innerHTML = f.map(([k, l, n]) => `<button class="chip" data-f="${k}" aria-pressed="${filter === k}">${l}<small>${n}</small></button>`).join("");
+
+  const waiting = posts.filter(p => p.status === "pending");
+  $("#queue").innerHTML = waiting.length
+    ? waiting.map(p => { const d = parseDate(p.post_date);
+        return `<button class="q" data-a="jump" data-id="${esc(p.id)}"><span>${esc(p.tool)}<small>${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}</small></span></button>`; }).join("")
+    : `<div class="qempty">${posts.length ? "All posts decided. You're set for the month." : "No posts planned yet."}</div>`;
+
+  const list = posts.filter(p => filter === "all" || p.status === filter);
+  if (!list.length) {
+    $("#grid").innerHTML = `<div class="empty"><h2>${posts.length ? "Nothing here" : "No posts for this month"}</h2>` +
+      (posts.length ? "Try another tab." : role === "admin" ? "Use Add post or Bulk add to create the plan." : "Your admin will add the plan soon.") + `</div>`;
+    return;
+  }
+  $("#grid").innerHTML = list.map(card).join("");
+}
+function card(p) {
+  const d = parseDate(p.post_date), isM = p.series === "Molar Mondays";
+  const opts = (arr, chosen, kind) => arr.map((t, i) =>
+    `<button class="opt ${chosen === i ? "sel" : ""}" data-a="pick" data-k="${kind}" data-i="${i}" data-id="${esc(p.id)}"><span class="r"></span><span>${esc(t)}</span></button>`).join("");
+  const label = { approved: "Approved", rejected: "Rejected", pending: "Waiting" }[p.status];
+  const picked = p.chosen_text != null || p.chosen_caption != null
+    ? `Text ${p.chosen_text != null ? p.chosen_text + 1 : "–"}, caption ${p.chosen_caption != null ? p.chosen_caption + 1 : "–"}` : "Not yet";
+  return `<article class="post" id="post-${esc(p.id)}">
+    <header>
+      <div class="title">${esc(p.tool)}</div>
+      <div class="tags"><span class="tag ${isM ? "mon" : "thu"}">${esc(p.series)}</span><span class="tag ${esc(p.status)}">${label}</span></div>
+    </header>
+    <div class="meta">
+      <div><small>When</small>${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()].slice(0, 3)}</div>
+      <div><small>Series</small>${isM ? "Monday" : "Thursday"}</div>
+      <div><small>Picked</small>${esc(picked)}</div>
+    </div>
+    <div class="opts">
+      <div class="lbl">Text on image</div>${opts(p.text_options, p.chosen_text, "text")}
+      <div class="lbl">Caption</div>${opts(p.caption_options, p.chosen_caption, "cap")}
+    </div>
+    <input class="note" data-id="${esc(p.id)}" data-a="note" maxlength="300" placeholder="Add a note (optional)" value="${esc(p.owner_note || "")}">
+    <div class="actions">
+      <button class="btn ok small" data-a="approve" data-id="${esc(p.id)}">Approve</button>
+      <button class="btn no small" data-a="reject" data-id="${esc(p.id)}">Reject</button>
+      ${p.status !== "pending" ? `<button class="btn ghost small" data-a="reset" data-id="${esc(p.id)}">Undo</button>` : ""}
+      ${role === "admin" ? `<span class="sp"><button class="btn soft small" data-a="edit" data-id="${esc(p.id)}">Edit</button><button class="btn no small" data-a="del" data-id="${esc(p.id)}">Delete</button></span>` : ""}
+    </div>
+  </article>`;
+}
+
+/* ---------- actions ---------- */
+document.addEventListener("click", async e => {
+  const chip = e.target.closest("[data-f]");
+  if (chip) { filter = chip.dataset.f; return render(); }
+  const b = e.target.closest("[data-a]"); if (!b) return;
+  const id = b.dataset.id, p = posts.find(x => x.id === id), a = b.dataset.a;
+  if (a === "jump") { filter = "all"; render(); return document.getElementById("post-" + id)?.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  if (a === "pick") {
+    const i = +b.dataset.i;
+    return patch(id, b.dataset.k === "text" ? { chosen_text: i } : { chosen_caption: i });
+  }
+  if (a === "approve") return patch(id, { status: "approved", chosen_text: p.chosen_text ?? 0, chosen_caption: p.chosen_caption ?? 0 });
+  if (a === "reject") return patch(id, { status: "rejected" });
+  if (a === "reset") return patch(id, { status: "pending" });
+  if (a === "edit") return openEdit(p);
+  if (a === "del" && confirm("Delete this post? This can't be undone.")) {
+    const { error } = await sb.from("posts").delete().eq("id", id);
+    if (error) return toast("Couldn't delete.");
+    posts = posts.filter(x => x.id !== id); render(); toast("Deleted");
+  }
+});
+document.addEventListener("change", e => {
+  if (e.target.dataset?.a === "note") patch(e.target.dataset.id, { owner_note: e.target.value.trim() || null }).then(() => toast("Note saved"));
+});
+$("#prev").onclick = () => { cur = new Date(cur.getFullYear(), cur.getMonth() - 1, 1); load(); };
+$("#next").onclick = () => { cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1); load(); };
+
+/* ---------- admin: add / edit ---------- */
+const lines = s => s.split("\n").map(x => x.trim()).filter(Boolean);
+function openEdit(p) {
+  editingId = p?.id || null;
+  $("#editTitle").textContent = p ? "Edit post" : "Add post";
+  $("#fDate").value = p?.post_date || ymd(cur.getFullYear(), cur.getMonth(), 1);
+  $("#fSeries").value = p?.series || "Molar Mondays";
+  $("#fTool").value = p?.tool || "";
+  $("#fTexts").value = (p?.text_options || []).join("\n");
+  $("#fCaps").value = (p?.caption_options || []).join("\n");
+  $("#editErr").textContent = "";
+  $("#editDlg").showModal();
+}
+$("#addBtn").onclick = () => openEdit(null);
+$("#editCancel").onclick = () => $("#editDlg").close();
+$("#editForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const row = { post_date: $("#fDate").value, series: $("#fSeries").value, tool: $("#fTool").value.trim(),
+    text_options: lines($("#fTexts").value), caption_options: lines($("#fCaps").value) };
+  if (!row.text_options.length || !row.caption_options.length) return $("#editErr").textContent = "Add at least one text and one caption.";
+  const q = editingId
+    ? sb.from("posts").update({ ...row, chosen_text: null, chosen_caption: null }).eq("id", editingId)
+    : sb.from("posts").insert(row);
+  const { error } = await q;
+  if (error) return $("#editErr").textContent = "Couldn't save. Check the fields and try again.";
+  $("#editDlg").close(); toast("Saved"); load();
+});
+
+/* ---------- admin: bulk ---------- */
+$("#bulkBtn").onclick = () => { $("#bulkErr").textContent = ""; $("#bulkDlg").showModal(); };
+$("#bulkCancel").onclick = () => $("#bulkDlg").close();
+$("#bulkForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  let rows;
+  try { rows = JSON.parse($("#bulkText").value); if (!Array.isArray(rows) || !rows.length) throw 0; }
+  catch { return $("#bulkErr").textContent = "That isn't a valid JSON list."; }
+  const clean = rows.map(r => ({ post_date: r.post_date, series: r.series, tool: r.tool, text_options: r.text_options, caption_options: r.caption_options }));
+  const { error } = await sb.from("posts").insert(clean);
+  if (error) return $("#bulkErr").textContent = "Couldn't add. Check dates and series names.";
+  $("#bulkDlg").close(); $("#bulkText").value = ""; toast(`${clean.length} posts added`); load();
+});
+
+boot();
+</script>
+</body>
+</html>
