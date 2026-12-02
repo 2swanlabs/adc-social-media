@@ -484,7 +484,7 @@ function row(p) {
   return `<article class="row ${esc(p.status)} ${isOpen ? "open" : ""}" id="post-${id}">
     <div class="main">
       <div class="date"><b>${d.getDate()}</b><em>${MONTHS[d.getMonth()].slice(0, 3)}</em><span class="sr ${isM ? "m" : "t"}">${isM ? "Molar Mon" : "Tech Thu"}</span></div>
-      <div class="thumb"><span class="tl">Image</span>${pic}<p>${esc(t)}</p></div>
+      <div class="thumb"><span class="tl">Image required</span>${pic}<p>${esc(t)}</p></div>
       <div class="info" data-a="toggle" data-id="${id}">
         <h2>${esc(p.tool)} <span class="tag ${isM ? "m" : "t"}">${esc(p.series)}</span></h2>
         <div class="line ${hasT ? "" : "dim"}">${esc(t)}${hasT ? "" : sug}</div>
